@@ -106,7 +106,7 @@ fun LuminaPrimaryButton(
                     horizontal = LuminaDimens.size.buttonHorizontalPadding,
                     vertical = LuminaDimens.size.buttonVerticalPadding,
                 ),
-            horizontalArrangement = Arrangement.Center,
+            horizontalArrangement = Arrangement.spacedBy(LuminaDimens.spacing.xs, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (loading) {
@@ -134,6 +134,7 @@ fun LuminaSecondaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
+    iconTint: Color? = null,
     enabled: Boolean = true,
 ) {
     val colors = LocalLuminaColors.current
@@ -179,14 +180,14 @@ fun LuminaSecondaryButton(
                     horizontal = LuminaDimens.size.buttonHorizontalPadding,
                     vertical = LuminaDimens.size.buttonVerticalPadding,
                 ),
-            horizontalArrangement = Arrangement.Center,
+            horizontalArrangement = Arrangement.spacedBy(LuminaDimens.spacing.xs, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (icon != null) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = contentColor,
+                    tint = if (enabled) (iconTint ?: contentColor) else contentColor,
                     modifier = Modifier.size(LuminaDimens.size.buttonIcon),
                 )
             }

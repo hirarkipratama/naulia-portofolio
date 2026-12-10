@@ -19,10 +19,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -36,7 +38,6 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -103,10 +104,59 @@ internal fun HeroScreenContent(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = LuminaDimens.size.heroMinHeight)
+            .heightIn(min = if (isMobile) LuminaDimens.size.heroMinHeight else HERO_DESKTOP_MIN_HEIGHT.dp)
             .background(backgroundBrush),
         contentAlignment = Alignment.Center,
     ) {
+        // Decorative ambient radial glows — coral, yellow, mint (soft atmospheric falloff, no hard edges)
+        if (!reducedMotion) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .offset(x = (-100).dp, y = (-80).dp)
+                    .size(GLOW_BLOB_SIZE_LG.dp)
+                    .background(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                colors.primaryContainer.copy(alpha = GLOW_ALPHA_SOFT),
+                                Color.Transparent,
+                            ),
+                        ),
+                        shape = CircleShape,
+                    )
+            )
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = 40.dp, y = 100.dp)
+                    .size(GLOW_BLOB_SIZE_MD.dp)
+                    .background(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                colors.secondaryFixed.copy(alpha = GLOW_ALPHA_YELLOW),
+                                Color.Transparent,
+                            ),
+                        ),
+                        shape = CircleShape,
+                    )
+            )
+            Box(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .offset(x = 0.dp, y = 140.dp)
+                    .size(GLOW_BLOB_SIZE_SM.dp)
+                    .background(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                colors.tertiaryFixed.copy(alpha = GLOW_ALPHA_MINT),
+                                Color.Transparent,
+                            ),
+                        ),
+                        shape = CircleShape,
+                    )
+            )
+        }
+
         if (isMobile) {
             Column(
                 modifier = Modifier
@@ -114,16 +164,20 @@ internal fun HeroScreenContent(
                     .fillMaxWidth()
                     .padding(
                         horizontal = LuminaDimens.margin.mobile,
-                        vertical = LuminaDimens.spacing.xl,
+                        vertical = LuminaDimens.spacing.lg,
                     ),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                HeroPortrait(modifier = Modifier.padding(bottom = LuminaDimens.spacing.lg))
                 HeroCopy(
                     navigator = navigator,
                     isMobile = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                Spacer(Modifier.height(LuminaDimens.spacing.lg))
+                HeroPortrait(
+                    isMobile = true,
+                )
+                Spacer(Modifier.height(LuminaDimens.spacing.xl))
             }
         } else {
             Row(
@@ -137,12 +191,16 @@ internal fun HeroScreenContent(
                 horizontalArrangement = Arrangement.spacedBy(LuminaDimens.spacing.lg),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                // Reference: 7/12 columns for text, 5/12 for portrait
                 HeroCopy(
                     navigator = navigator,
                     isMobile = false,
                     modifier = Modifier.weight(HERO_TEXT_WEIGHT),
                 )
-                HeroPortrait(modifier = Modifier.weight(HERO_PORTRAIT_WEIGHT))
+                HeroPortrait(
+                    isMobile = false,
+                    modifier = Modifier.weight(HERO_PORTRAIT_WEIGHT),
+                )
             }
         }
 
@@ -189,12 +247,11 @@ private fun HeroCopy(
             style = if (isMobile) type.displayHeroMobile else type.displayHero,
             color = colors.onSurface,
         )
-        Spacer(Modifier.height(LuminaDimens.spacing.xs))
+        Spacer(Modifier.height(LuminaDimens.spacing.sm))
         Text(
             text = HeroStrings.SUBHEADLINE,
             style = type.bodyLg.copy(fontWeight = FontWeight.Medium),
             color = colors.onSurfaceVariant,
-            modifier = Modifier.padding(top = 16.dp)
         )
         Spacer(Modifier.height(LuminaDimens.spacing.xs))
         Text(
@@ -203,10 +260,9 @@ private fun HeroCopy(
             color = colors.onSurfaceVariant,
         )
         Spacer(Modifier.height(LuminaDimens.spacing.md))
-        Row(
+        FlowRow(
             horizontalArrangement = Arrangement.spacedBy(LuminaDimens.spacing.sm),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(top = 8.dp)
+            verticalArrangement = Arrangement.spacedBy(LuminaDimens.spacing.sm),
         ) {
             LuminaPrimaryButton(
                 label = HeroStrings.PRIMARY_CTA,
@@ -217,6 +273,7 @@ private fun HeroCopy(
                 label = HeroStrings.SECONDARY_CTA,
                 onClick = { navigator.navigateTo(NavSection.Audio) },
                 icon = LuminaIcons.Play,
+                iconTint = colors.primary,
             )
         }
         Spacer(Modifier.height(LuminaDimens.spacing.sm))
@@ -246,6 +303,7 @@ private fun HeroCopy(
 // TODO("CR4.1 — layered studio/voice-reel card deferred; documented in PRD §8")
 @Composable
 private fun HeroPortrait(
+    isMobile: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalLuminaColors.current
@@ -261,11 +319,16 @@ private fun HeroPortrait(
     val portraitBitmap = rememberImageBitmap(HeroStrings.PORTRAIT_ASSET)
     val shape = RoundedCornerShape(LuminaDimens.cornerRadius.card)
 
+    // On desktop use reference-proportioned portrait (4/5 aspect, up to 460dp);
+    // on mobile keep smaller fixed size for compact layout
+    val portraitWidth = if (isMobile) LuminaDimens.size.portraitWidth else PORTRAIT_DESKTOP_WIDTH.dp
+    val portraitHeight = if (isMobile) LuminaDimens.size.portraitHeight else PORTRAIT_DESKTOP_HEIGHT.dp
+
     Box(
         modifier = modifier
             .size(
-                width = LuminaDimens.size.portraitWidth,
-                height = LuminaDimens.size.portraitHeight,
+                width = portraitWidth,
+                height = portraitHeight,
             )
             .shadow(
                 elevation = LuminaDimens.elevation.level3,
@@ -374,10 +437,24 @@ private fun HeroScreenDesktopReducedMotionPreview() {
     }
 }
 
-private const val HERO_TEXT_WEIGHT = 1.2f
-private const val HERO_PORTRAIT_WEIGHT = 0.8f
+// Layout weights: ~7/12 text to 5/12 portrait (reference HTML grid-cols-12)
+private const val HERO_TEXT_WEIGHT = 1.4f
+private const val HERO_PORTRAIT_WEIGHT = 1.0f
+private const val HERO_DESKTOP_MIN_HEIGHT = 820
 private const val SCRIM_ALPHA = 0.6f
 private const val CAPTION_ALPHA = 0.9f
+
+// Ambient radial glow dimensions (larger radius for smooth transparent falloff)
+private const val GLOW_BLOB_SIZE_LG = 520
+private const val GLOW_BLOB_SIZE_MD = 440
+private const val GLOW_BLOB_SIZE_SM = 380
+private const val GLOW_ALPHA_SOFT = 0.24f
+private const val GLOW_ALPHA_YELLOW = 0.30f
+private const val GLOW_ALPHA_MINT = 0.26f
+
+// Desktop portrait: 4:5 aspect ratio, max 460dp tall (reference: aspect-[4/5] max-h-[460px])
+private const val PORTRAIT_DESKTOP_WIDTH = 368
+private const val PORTRAIT_DESKTOP_HEIGHT = 460
 
 object HeroStrings {
     const val HEADLINE_PREFIX = "Menghidupkan Keajaiban Buku Anak & "

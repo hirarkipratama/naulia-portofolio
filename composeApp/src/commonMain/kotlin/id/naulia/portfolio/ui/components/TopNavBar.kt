@@ -2,6 +2,7 @@ package id.naulia.portfolio.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape as MaterialRectangleShape
 import androidx.compose.ui.semantics.Role
@@ -31,6 +33,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.dp
 import id.naulia.portfolio.navigation.NavSection
 import id.naulia.portfolio.ui.icons.LuminaIcons
 import id.naulia.portfolio.ui.theme.LuminaDimens
@@ -49,12 +52,19 @@ fun TopNavBar(
     val type = LocalLuminaTypeScale.current
     var menuExpanded by remember { mutableStateOf(false) }
 
+    // Glassmorphism-style: semi-transparent warm surface with subtle shadow
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .height(LuminaDimens.size.topBarHeight),
-        color = colors.surfaceContainerLowest,
-        shadowElevation = LuminaDimens.elevation.level1,
+            .height(LuminaDimens.size.topBarHeight)
+            .shadow(
+                elevation = 1.dp,
+                shape = MaterialRectangleShape,
+                ambientColor = colors.shadowWarm,
+                spotColor = colors.shadowWarm,
+            ),
+        color = colors.surface.copy(alpha = NAV_SURFACE_ALPHA),
+        shadowElevation = LuminaDimens.elevation.level0, // shadow handled by Modifier.shadow above
         shape = MaterialRectangleShape,
     ) {
         Box(
@@ -74,27 +84,37 @@ fun TopNavBar(
                     ),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+            // Wordmark with role tagline
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = TopNavStrings.WORDMARK,
-                    style = type.titleLarge,
-                    color = colors.primary,
-                )
-                Spacer(Modifier.width(LuminaDimens.spacing.xs))
-                Surface(
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(
-                        LuminaDimens.cornerRadius.pill,
-                    ),
-                    color = colors.secondaryFixed,
-                ) {
+                Column {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = TopNavStrings.WORDMARK,
+                            style = type.titleLarge,
+                            color = colors.primary,
+                        )
+                        Spacer(Modifier.width(LuminaDimens.spacing.xs))
+                        Surface(
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(
+                                LuminaDimens.cornerRadius.pill,
+                            ),
+                            color = colors.secondaryFixed,
+                        ) {
+                            Text(
+                                text = TopNavStrings.STUDIO_BADGE,
+                                style = type.labelSmall,
+                                color = colors.onSecondaryFixed,
+                                modifier = Modifier.padding(
+                                    horizontal = LuminaDimens.spacing.xs,
+                                    vertical = LuminaDimens.spacing.xs / TWO,
+                                ),
+                            )
+                        }
+                    }
                     Text(
-                        text = TopNavStrings.STUDIO_BADGE,
-                        style = type.labelSmall,
-                        color = colors.onSecondaryFixed,
-                        modifier = Modifier.padding(
-                            horizontal = LuminaDimens.spacing.xs,
-                            vertical = LuminaDimens.spacing.xs / TWO,
-                        ),
+                        text = TopNavStrings.ROLE_TAGLINE,
+                        style = type.labelSm,
+                        color = colors.onSurfaceVariant,
                     )
                 }
             }
@@ -158,12 +178,25 @@ fun TopNavBar(
                                 } else {
                                     colors.onSurfaceVariant
                                 },
+                                // Active item gets coral ambient shadow glow (reference: shadow-[0_4px_16px_-2px_rgba(255,142,114,0.3)])
                                 shadowElevation = if (isActive) {
-                                    LuminaDimens.elevation.level1
+                                    LuminaDimens.elevation.level2
                                 } else {
                                     LuminaDimens.elevation.level0
                                 },
                                 modifier = Modifier
+                                    .then(
+                                        if (isActive) {
+                                            Modifier.shadow(
+                                                elevation = LuminaDimens.elevation.level2,
+                                                shape = androidx.compose.foundation.shape.RoundedCornerShape(
+                                                    LuminaDimens.cornerRadius.pill,
+                                                ),
+                                                ambientColor = colors.shadowCoral,
+                                                spotColor = colors.shadowCoral,
+                                            )
+                                        } else Modifier,
+                                    )
                                     .focusRing(
                                         androidx.compose.foundation.shape.RoundedCornerShape(
                                             LuminaDimens.cornerRadius.pill,
@@ -206,6 +239,7 @@ fun TopNavBar(
 object TopNavStrings {
     const val WORDMARK = "Naulia Zahra"
     const val STUDIO_BADGE = "Studio"
+    const val ROLE_TAGLINE = "Editor Buku • Seniman Suara • MC"
     const val OPEN_MENU = "Buka menu navigasi"
     const val INVITE_CTA = "Undang Sekarang"
     const val ACTIVE_SECTION = "Bagian aktif"
@@ -213,3 +247,4 @@ object TopNavStrings {
 }
 
 private const val TWO = 2
+private const val NAV_SURFACE_ALPHA = 0.85f

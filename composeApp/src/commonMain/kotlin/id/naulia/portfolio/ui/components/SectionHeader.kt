@@ -6,16 +6,20 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import id.naulia.portfolio.ui.theme.LuminaDimens
 import id.naulia.portfolio.ui.theme.LocalLuminaColors
 import id.naulia.portfolio.ui.theme.LocalLuminaTypeScale
 import id.naulia.portfolio.ui.theme.rememberIsMobile
+
+private val SUBTITLE_MAX_WIDTH_DP = 560.dp
 
 @Composable
 fun SectionHeader(
@@ -55,6 +59,7 @@ fun SectionHeader(
             style = type.bodyMd,
             color = colors.onSurfaceVariant,
             textAlign = textAlign,
+            modifier = if (!centered) Modifier.widthIn(max = SUBTITLE_MAX_WIDTH_DP) else Modifier,
         )
         Spacer(Modifier.height(LuminaDimens.spacing.xs))
     }

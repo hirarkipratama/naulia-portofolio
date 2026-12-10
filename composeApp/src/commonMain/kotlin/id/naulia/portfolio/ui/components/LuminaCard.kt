@@ -60,4 +60,4 @@ fun LuminaCard(
     }
 }
 
-private const val CARD_BORDER_ALPHA = 0.6f
+private const val CARD_BORDER_ALPHA = 0.2f

@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
@@ -28,9 +29,17 @@ fun CredentialChip(
 ) {
     val colors = LocalLuminaColors.current
     val type = LocalLuminaTypeScale.current
+    val shape = RoundedCornerShape(LuminaDimens.cornerRadius.pill)
     Surface(
-        modifier = modifier.semantics { contentDescription = label },
-        shape = RoundedCornerShape(LuminaDimens.cornerRadius.pill),
+        modifier = modifier
+            .shadow(
+                elevation = LuminaDimens.elevation.level1,
+                shape = shape,
+                ambientColor = colors.shadowWarm,
+                spotColor = colors.shadowWarm,
+            )
+            .semantics { contentDescription = label },
+        shape = shape,
         color = colors.surfaceContainerLow,
     ) {
         Row(
