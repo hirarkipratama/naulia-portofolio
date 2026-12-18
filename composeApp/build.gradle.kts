@@ -29,6 +29,9 @@ kotlin {
     wasmJs {
         browser {
             commonWebpackConfig {
+                cssSupport {
+                    enabled.set(true)
+                }
                 devServer = (devServer ?: org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpackConfig.DevServer()).apply {
                     port = 8081
                 }

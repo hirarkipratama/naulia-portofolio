@@ -22,6 +22,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import id.naulia.portfolio.data.model.AudioCategory
 import id.naulia.portfolio.data.model.AudioTrack
@@ -51,7 +56,16 @@ fun AudioTrackCard(
     val badgeTone = categoryTone(track.category)
 
     LuminaCard(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .onKeyEvent { event ->
+                if (event.type == KeyEventType.KeyUp && event.key == Key.Spacebar) {
+                    onTogglePlay()
+                    true
+                } else {
+                    false
+                }
+            },
         contentPadding = PaddingValues(LuminaDimens.spacing.md),
     ) {
         Row(

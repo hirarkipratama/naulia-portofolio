@@ -12,6 +12,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -30,6 +35,7 @@ fun SelectableServicePill(
     isSelected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onSubmit: (() -> Unit)? = null,
 ) {
     val colors = LocalLuminaColors.current
     val type = LocalLuminaTypeScale.current
@@ -54,6 +60,15 @@ fun SelectableServicePill(
         border = BorderStroke(LuminaDimens.size.thinBorder, borderColor),
         modifier = modifier
             .focusRing(RoundedCornerShape(LuminaDimens.cornerRadius.pill))
+            .onPreviewKeyEvent { event ->
+                val isEnter = event.key == Key.Enter || event.key == Key.NumPadEnter
+                if (onSubmit != null && event.type == KeyEventType.KeyUp && isEnter) {
+                    onSubmit()
+                    true
+                } else {
+                    false
+                }
+            }
             .semantics {
             role = Role.Checkbox
             stateDescription = if (isSelected) {

@@ -11,6 +11,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -47,6 +52,23 @@ fun AudioScrubber(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(LuminaDimens.size.scrubberHeight)
+                .onPreviewKeyEvent { event ->
+                    if (event.type == KeyEventType.KeyDown && durationSec > 0.0) {
+                        when (event.key) {
+                            Key.DirectionLeft -> {
+                                onSeek((progressSec - SEEK_STEP_SECONDS).coerceIn(0.0, durationSec))
+                                true
+                            }
+                            Key.DirectionRight -> {
+                                onSeek((progressSec + SEEK_STEP_SECONDS).coerceIn(0.0, durationSec))
+                                true
+                            }
+                            else -> false
+                        }
+                    } else {
+                        false
+                    }
+                }
                 .semantics {
                     contentDescription = AudioScrubberStrings.SCRUBBER_DESCRIPTION
                     stateDescription = AudioScrubberStrings.progressDescription(
@@ -73,6 +95,7 @@ fun AudioScrubber(
 
 private const val MIN_PROGRESS = 0f
 private const val MAX_PROGRESS = 1f
+private const val SEEK_STEP_SECONDS = 5.0
 
 private object AudioScrubberStrings {
     const val SCRUBBER_DESCRIPTION = "Geser untuk mengatur posisi audio"

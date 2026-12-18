@@ -313,6 +313,7 @@ private fun InquiryForm(
                         service = service,
                         isSelected = service in uiState.selectedServices,
                         onClick = { contactViewModel.toggleService(service) },
+                        onSubmit = contactViewModel::submit,
                     )
                 }
             }
